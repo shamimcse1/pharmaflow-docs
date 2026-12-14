@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>PharmaFlow Documentation</title>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<script>try { var t = localStorage.getItem('pharmaflow-docs-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+<style>
+:root {
+  --sidebar: 288px; --topbar: 56px;
+  --bg: #ffffff; --fg: #111827; --muted: #6b7280; --border: #e5e7eb; --surface: #f8fafc; --code: #f1f5f9;
+  --brand: #047857; --brand-soft: #ecfdf5; --link: #047857; --pre-bg: #0f172a; --pre-fg: #e2e8f0; --shadow: 0 1px 2px rgb(15 23 42 / 6%);
+  --tip: #047857; --tip-soft: #ecfdf5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0b0f14; --fg: #e5e7eb; --muted: #9ca3af; --border: #1f2937; --surface: #0f1620; --code: #1f2937; --brand: #34d399; --brand-soft: #064e3b; --link: #6ee7b7; --pre-bg: #020617; --shadow: none; --tip: #34d399; --tip-soft: #062c22; }
+}
+:root[data-theme="dark"] { --bg: #0b0f14; --fg: #e5e7eb; --muted: #9ca3af; --border: #1f2937; --surface: #0f1620; --code: #1f2937; --brand: #34d399; --brand-soft: #064e3b; --link: #6ee7b7; --pre-bg: #020617; --shadow: none; --tip: #34d399; --tip-soft: #062c22; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .nav-expand svg { transition: none; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--link); }
+.nav-toggle { position: absolute; opacity: 0; pointer-events: none; }
+.topbar, .backdrop { display: none; }
+.sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 20; display: flex; flex-direction: column; width: var(--sidebar); border-right: 1px solid var(--border); background: var(--surface); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border); color: var(--fg); text-decoration: none; }
+.brand-mark { display: grid; flex: none; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 10px; }
+.brand-mark img { width: 40px; height: 40px; }
+.brand-name { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; }
+.brand-sub { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.badge { padding: 1px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 12px; }
+.sidebar nav { flex: 1; overflow-y: auto; padding: 16px 12px 32px; font-size: 14px; scrollbar-width: thin; }
+.sidebar nav ul { list-style: none; margin: 0; padding: 0; }
+.sidebar nav > ul > li { margin-bottom: 8px; }
+.sidebar nav a { display: block; padding: 6px 12px; border-radius: 8px; color: var(--fg); line-height: 1.4; text-decoration: none; }
+.sidebar nav a:hover { background: var(--border); }
+.nav-row { display: flex; align-items: center; gap: 2px; }
+.nav-section { flex: 1; font-weight: 600; }
+.nav-icon { display: inline-block; width: 22px; }
+.nav-expand { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.nav-expand:hover { background: var(--border); color: var(--fg); }
+.nav-expand svg { transition: transform 0.15s; }
+.nav-group.open .nav-expand svg { transform: rotate(90deg); }
+.nav-group > ul { display: none; margin: 2px 0 6px 18px; padding-left: 10px; border-left: 1px solid var(--border); }
+.nav-group.open > ul { display: block; }
+.nav-group > ul a { color: var(--muted); font-size: 13px; }
+.sidebar nav a.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.content { margin-left: var(--sidebar); }
+.content-inner { max-width: 1054px; padding: 40px 48px 96px; }
+h1, h2, h3, h4 { line-height: 1.25; }
+h1 { font-size: 36px; margin: 0 0 8px; }
+h2 { font-size: 30px; margin: 60px 0 16px; padding-top: 8px; }
+h2:first-of-type { margin-top: 0; }
+h3 { font-size: 21px; margin: 34px 0 12px; }
+h4 { font-size: 17px; margin: 24px 0 8px; }
+[id] { scroll-margin-top: 16px; }
+p, li { color: var(--fg); }
+ol li, ul li { margin: 4px 0; }
+code { padding: 2px 6px; border-radius: 6px; background: var(--code); font: 0.86em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre { position: relative; overflow-x: auto; padding: 14px 16px; border-radius: 10px; background: var(--pre-bg); color: var(--pre-fg); font-size: 14px; line-height: 1.55; }
+pre code { padding: 0; background: none; color: inherit; }
+table { width: 100%; margin: 16px 0; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 10px 14px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { background: var(--surface); font-weight: 600; }
+.note, .warn, .tip { margin: 16px 0; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); border-left: 4px solid var(--brand); background: var(--surface); }
+.warn { border-left-color: #f59e0b; }
+.tip { border-left-color: var(--tip); background: var(--tip-soft); }
+figure { margin: 18px 0 28px; }
+figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
+.phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 18px; margin: 18px 0 28px; }
+.phones figure { margin: 0; }
+.phones img { border-radius: 18px; }
+.to-top { position: fixed; right: 24px; bottom: 24px; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--fg); box-shadow: var(--shadow); text-decoration: none; opacity: 0; visibility: hidden; transition: opacity 0.2s; }
+.to-top.visible { opacity: 1; visibility: visible; }
+.sidebar-tools { display: flex; gap: 8px; padding: 12px 12px 0; }
+.search { position: relative; flex: 1; }
+.search svg { position: absolute; top: 50%; left: 10px; color: var(--muted); transform: translateY(-50%); pointer-events: none; }
+.search input { width: 100%; height: 36px; padding: 0 34px 0 32px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; font-size: 14px; }
+.search input:focus { border-color: var(--brand); outline: 2px solid var(--brand-soft); }
+.search kbd { position: absolute; top: 50%; right: 8px; padding: 0 6px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); font: 12px/18px ui-monospace, Menlo, monospace; transform: translateY(-50%); }
+.search input:not(:placeholder-shown) + kbd { display: none; }
+.no-results { display: none; padding: 8px 12px; color: var(--muted); }
+.icon-button { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); cursor: pointer; }
+.icon-button:hover { background: var(--border); }
+.theme-dark-icon { display: none; }
+:root[data-theme="dark"] .theme-dark-icon { display: block; } :root[data-theme="dark"] .theme-light-icon { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .theme-dark-icon { display: block; } :root:not([data-theme="light"]) .theme-light-icon { display: none; } }
+.copy-btn { position: absolute; top: 8px; right: 8px; padding: 2px 10px; border: 1px solid rgb(148 163 184 / 40%); border-radius: 6px; background: rgb(15 23 42 / 70%); color: #e2e8f0; font: 12px/22px -apple-system, "Segoe UI", sans-serif; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
+@media (hover: none) { .copy-btn { opacity: 1; } }
+.online-note { color: var(--muted); font-size: 15px; }
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 16px 0 8px; padding: 0; list-style: none; counter-reset: step; }
+.steps li { margin: 0; }
+.steps a { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--fg); text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
+.steps a:hover { border-color: var(--brand); transform: translateY(-1px); }
+.steps a::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 4px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-weight: 700; font-size: 14px; }
+.steps strong { font-size: 15px; }
+.steps span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+@media print { .sidebar, .topbar, .to-top, .copy-btn { display: none !important; } .content { margin-left: 0; } }
+@media (max-width: 960px) {
+  [id] { scroll-margin-top: calc(var(--topbar) + 16px); }
+  .sidebar { transform: translateX(-100%); transition: transform 0.2s; }
+  .nav-toggle:checked ~ .sidebar { transform: none; box-shadow: 0 0 24px rgb(0 0 0 / 20%); }
+  .nav-toggle:checked ~ .backdrop { position: fixed; inset: 0; z-index: 15; display: block; background: rgb(0 0 0 / 40%); }
+  .content { margin-left: 0; }
+  .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; height: var(--topbar); padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--bg); }
+  .menu-button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--fg); cursor: pointer; }
+  .menu-button:hover { background: var(--border); }
+  .topbar-theme { margin-left: auto; }
+  .content-inner { padding: 24px 16px 80px; }
+  table { display: block; overflow-x: auto; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 25px; margin-top: 44px; }
+}
+</style>
+</head>
+<body id="top">
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+<div class="topbar">
+  <label for="nav-toggle" class="menu-button" aria-label="Contents"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></label>
+  <strong>PharmaFlow</strong> <span class="brand-sub">Documentation</span>
+  <button type="button" class="icon-button theme-toggle topbar-theme" aria-label="Switch theme"><svg class="theme-light-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="theme-dark-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+<aside class="sidebar">
+  <a class="brand" href="#top">
+    <span class="brand-mark"><img src="assets/logo.svg" alt="" width="40" height="40"></span>
+    <span>
+      <span class="brand-name">PharmaFlow</span>
+      <span class="brand-sub">Documentation <span class="badge">v1.0.0</span></span>
+    </span>
+  </a>
+  <div class="sidebar-tools">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="doc-search" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <button type="button" class="icon-button theme-toggle" aria-label="Switch theme"><svg class="theme-light-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="theme-dark-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <nav aria-label="Contents">
+    <p class="no-results" id="no-results">No matching sections.</p>
+    <ul>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#introduction" class="nav-section"><span class="nav-icon">📘</span>Introduction</a><button type="button" class="nav-expand" aria-expanded="false" aria-controls="nav-intro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <ul id="nav-intro">
+          <li><a href="#package-layout">Package layout</a></li>
+          <li><a href="#demo-access">Live demo</a></li>
+          <li><a href="#requirements">Requirements</a></li>
+        </ul>
+      </li>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#backend-install" class="nav-section"><span class="nav-icon">🖥️</span>Backend Setup</a><button type="button" class="nav-expand" aria-expanded="false" aria-controls="nav-backend"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <ul id="nav-backend">
+          <li><a href="#clean-install">Clean installation</a></li>
+          <li><a href="#operator-seed">Create operator account</a></li>
+          <li><a href="#cron-queue">Scheduler &amp; queue worker</a></li>
+          <li><a href="#regional-defaults">Countries, currencies &amp; locales</a></li>
+        </ul>
+      </li>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#web-guide" class="nav-section"><span class="nav-icon">🏥</span>Web &amp; Control Plane</a><button type="button" class="nav-expand" aria-expanded="false" aria-controls="nav-web"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <ul id="nav-web">
+          <li><a href="#tenant-portal">Tenant Pharmacy Portal</a></li>
+          <li><a href="#control-plane">Super Admin Control Plane</a></li>
+        </ul>
+      </li>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#mobile" class="nav-section"><span class="nav-icon">📱</span>Flutter Mobile App</a><button type="button" class="nav-expand" aria-expanded="false" aria-controls="nav-mobile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <ul id="nav-mobile">
+          <li><a href="#mobile-run">Quick start &amp; API URL</a></li>
+          <li><a href="#mobile-rebrand">Rebrand app &amp; package ID</a></li>
+          <li><a href="#mobile-signing">Android &amp; iOS release signing</a></li>
+          <li><a href="#mobile-firebase">Optional Firebase &amp; Email OTP</a></li>
+        </ul>
+      </li>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#troubleshooting" class="nav-section"><span class="nav-icon">🔧</span>Troubleshooting</a></div>
+      </li>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#credits" class="nav-section"><span class="nav-icon">📄</span>Credits, AI &amp; License</a></div>
+      </li>
+    </ul>
+  </nav>
+</aside>
+<label for="nav-toggle" class="backdrop" aria-hidden="true"></label>
+<main class="content">
+<div class="content-inner">
+
+<h1 id="introduction">PharmaFlow Documentation</h1>
+<p class="online-note">Offline-ready buyer documentation included in <code>documentation/index.html</code> and mirrored at <a href="https://shamimcse1.github.io/pharmaflow-docs/" target="_blank" rel="noopener noreferrer">https://shamimcse1.github.io/pharmaflow-docs/</a>.</p>
+
+<p><strong>PharmaFlow</strong> is a multi-tenant pharmacy POS, ERP, accounting, and SaaS platform built with <strong>Laravel 13 + Livewire 4 + Tailwind CSS 4</strong> on the server and <strong>Flutter 3 (GetX)</strong> on iOS and Android.</p>
+
+<ol class="steps">
+  <li><a href="#backend-install"><strong>1. Install backend</strong><span>Deploy Laravel 13, MySQL 8, Vite assets, and migrations.</span></a></li>
+  <li><a href="#operator-seed"><strong>2. Seed admin &amp; plans</strong><span>Provision your platform operator and regional plan catalog.</span></a></li>
+  <li><a href="#mobile-run"><strong>3. Connect mobile app</strong><span>Point Flutter at <code>/api/v1</code> and test on Android/iOS.</span></a></li>
+  <li><a href="#mobile-signing"><strong>4. Rebrand &amp; release</strong><span>Set your bundle ID, icons, Firebase (optional), and upload keys.</span></a></li>
+</ol>
+
+<h3 id="package-layout">Package layout</h3>
+<table>
+  <thead><tr><th>Folder</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td><code>main/backend/</code></td><td>Laravel 13 application: tenant web portal (<code>/dashboard</code>, <code>/pos</code>, <code>/inventory</code>, <code>/prescriptions</code>, <code>/purchasing</code>, <code>/reports</code>), Super Admin control plane (<code>/admin</code>), and Sanctum REST API (<code>/api/v1</code>).</td></tr>
+    <tr><td><code>main/mobile/</code></td><td>Flutter source code for Android and iOS. Dependency and build directories are intentionally omitted; run <code>flutter pub get</code> first.</td></tr>
+    <tr><td><code>documentation/</code></td><td>This offline HTML guide and local screenshot assets.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="demo-access">Live demo</h3>
+<p>Try the hosted evaluation demo at <a href="https://demo.pharmaflow.dev-shamim.com/login" target="_blank" rel="noopener noreferrer">https://demo.pharmaflow.dev-shamim.com/login</a> (runs in read-only demo mode with periodic sample resets). You can sign in as Pharmacy Owner using <code>owner@demo.test</code> / <code>password</code>, or click one of the demo role shortcuts on the login page.</p>
+
+<h3 id="requirements">Server &amp; mobile requirements</h3>
+<table>
+  <thead><tr><th>Layer</th><th>Minimum Versions</th></tr></thead>
+  <tbody>
+    <tr><td>Backend</td><td>PHP 8.3+ (<code>bcmath</code>, <code>ctype</code>, <code>curl</code>, <code>dom</code>, <code>fileinfo</code>, <code>mbstring</code>, <code>openssl</code>, <code>pdo_mysql</code>, <code>tokenizer</code>, <code>xml</code>, <code>zip</code>), MySQL 8.0+ or MariaDB 10.6+, Composer 2, Node.js 20.19+ or 22.12+</td></tr>
+    <tr><td>Mobile SDK</td><td>Flutter 3.44+ (stable), Dart 3.12+</td></tr>
+    <tr><td>Android</td><td><code>minSdk = 24</code> (Android 7.0), <code>targetSdk = 36</code>, <code>compileSdk = 37</code>, JDK 17</td></tr>
+    <tr><td>iOS</td><td>iOS 15.0+ deployment target, Xcode 16+ and CocoaPods on macOS</td></tr>
+  </tbody>
+</table>
+
+<h2 id="backend-install">Backend Setup</h2>
+
+<h3 id="clean-install">Clean production installation</h3>
+<p>Upload <code>main/backend</code> to your server and point your Nginx/Apache virtual host document root at <code>main/backend/public</code>. Never expose <code>.env</code> or the parent directory publicly.</p>
+<pre><code>cd main/backend
+composer install --no-dev --optimize-autoloader
+npm ci &amp;&amp; npm run build
+cp .env.example .env
+php artisan key:generate</code></pre>
+<p>Edit <code>.env</code> to set <code>APP_URL</code>, <code>CORS_ALLOWED_ORIGINS</code>, and your database credentials (<code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_DATABASE</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code>), then run migrations and link storage:</p>
+<pre><code>php artisan migrate --force
+php artisan storage:link
+php artisan optimize</code></pre>
+<div class="warn"><strong>Production defaults:</strong> Keep <code>APP_ENV=production</code>, <code>APP_DEBUG=false</code>, and <code>CORS_ALLOWED_ORIGINS="${APP_URL}"</code>. Leave <code>SEED_SUPER_ADMINS=false</code> and <code>SEED_DEMO_DATA=false</code> after setup.</div>
+
+<h3 id="operator-seed">Create the first operator account</h3>
+<p>By design, no default admin password is active in production. Provide your own strong password once via environment variables when running seeders:</p>
+<pre><code>SEED_SUPER_ADMINS=true \
+SUPER_ADMIN_EMAIL="you@your-domain.com" \
+SUPER_ADMIN_PASSWORD="ReplaceWithAStrongPassword!" \
+php artisan db:seed --force</code></pre>
+<p>To import optional English/USD sample pharmacies (for testing only, never on live customer databases), pass <code>SEED_DEMO_DATA=true</code> in a staging environment.</p>
+
+<h3 id="cron-queue">Scheduler &amp; queue worker</h3>
+<p>Add a cron entry running every minute for alert scans (expired stock, expiring batches, low stock) and scheduled tasks, and run a Supervisor queue worker if using database queues:</p>
+<pre><code>* * * * * php /path/to/main/backend/artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1
+php /path/to/main/backend/artisan queue:work --sleep=3 --tries=3</code></pre>
+
+<h3 id="regional-defaults">Countries, currencies &amp; locales</h3>
+<p>PharmaFlow ships with <strong>English (<code>en</code>)</strong> and <strong>USD (<code>$</code>)</strong> under the <code>global</code> profile by default in <code>config/pharmacy.php</code> and <code>.env.example</code>. Supported presets include <code>global</code> (US), <code>united_kingdom</code> (GBP), <code>india</code> (INR), <code>bangladesh</code> (BDT), <code>canada</code> (CAD), <code>australia</code> (AUD), <code>united_arab_emirates</code> (AED), and <code>nigeria</code> (NGN), plus 6 full translations (<code>en</code>, <code>bn</code>, <code>hi</code>, <code>ar</code> RTL, <code>es</code>, <code>fr</code>).</p>
+
+<h2 id="web-guide">Web Portal &amp; Super Admin Guide</h2>
+
+<h3 id="tenant-portal">Tenant Pharmacy Portal</h3>
+<p>Pharmacy owners and branch staff sign in at <code>/login</code> to access real-time analytics, POS billing with FEFO batch deduction, clinical prescriptions, supplier purchasing, and automated double-entry accounting.</p>
+<figure>
+  <img src="assets/screenshots/01_dashboard.png" alt="PharmaFlow Tenant Pharmacy Dashboard">
+  <figcaption>Tenant Dashboard showing live sales, register balance, receivables, payables, low-stock, and expiring batch alerts in USD.</figcaption>
+</figure>
+<figure>
+  <img src="assets/screenshots/02_pos.png" alt="PharmaFlow Point of Sale Counter">
+  <figcaption>POS counter with product search, Rx warnings, flat/percentage bill discounts, and configured payment methods.</figcaption>
+</figure>
+<figure>
+  <img src="assets/screenshots/03_stock.png" alt="PharmaFlow Stock and FEFO Batches">
+  <figcaption>Stock overview tracking batch numbers, expiry dates, unit cost, and available shelf quantities per branch.</figcaption>
+</figure>
+<figure>
+  <img src="assets/screenshots/04_prescriptions.png" alt="PharmaFlow Clinical Prescriptions">
+  <figcaption>Prescriptions linking patients, allergy notes, doctors, and dispense logs.</figcaption>
+</figure>
+<figure>
+  <img src="assets/screenshots/06_suppliers.png" alt="PharmaFlow Suppliers and Payables">
+  <figcaption>Suppliers directory with open GRN invoices and accounts payable tracking.</figcaption>
+</figure>
+<figure>
+  <img src="assets/screenshots/05_reports.png" alt="PharmaFlow Financial and Operational Reports Hub">
+  <figcaption>Reports Hub aggregating Sales Summary, Stock Valuation, Profit &amp; Loss, Trial Balance, and Tax reports.</figcaption>
+</figure>
+
+<h3 id="control-plane">Super Admin Control Plane</h3>
+<p>Platform operators manage pharmacy tenants, multi-country subscription plans, tax templates, payment method grants, manual billing approvals, Email OTP SMTP, and mobile push configuration at <code>/admin</code>.</p>
+<figure>
+  <img src="assets/screenshots/07_admin_overview.png" alt="PharmaFlow Super Admin Control Plane Overview">
+  <figcaption>Control Plane Overview displaying active tenants, MRR, and multi-currency reporting.</figcaption>
+</figure>
+<figure>
+  <img src="assets/screenshots/08_admin_tenants.png" alt="PharmaFlow Multi-Tenant Directory">
+  <figcaption>Tenant directory listing each pharmacy's country, currency, subscription tier, branches, and staff count.</figcaption>
+</figure>
+
+<h2 id="mobile">Flutter Mobile App</h2>
+
+<h3 id="mobile-run">Quick start &amp; API URL</h3>
+<p>The Flutter client builds cleanly out of the box and targets emulator/simulator loopback hosts in local debug builds. For physical devices or production builds, pass your HTTPS API endpoint via <code>--dart-define</code>:</p>
+<pre><code>cd main/mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code></pre>
+<div class="warn"><strong>Android &amp; iOS network policy:</strong> Android 9+ and iOS App Transport Security block plain <code>http://</code> traffic on real devices. Always use an <code>https://</code> API URL for physical devices and store releases.</div>
+
+<div class="phones">
+  <figure><img src="assets/screenshots/mobile-01_login.png" alt="Mobile Sign In"><figcaption>Sign in &amp; OTP reset</figcaption></figure>
+  <figure><img src="assets/screenshots/mobile-02_home.png" alt="Mobile Home Hub"><figcaption>Role-aware Home Hub</figcaption></figure>
+  <figure><img src="assets/screenshots/mobile-03_pos_cart.png" alt="Mobile Quick Sale POS"><figcaption>Mobile Quick Sale POS</figcaption></figure>
+  <figure><img src="assets/screenshots/mobile-04_products.png" alt="Mobile Products"><figcaption>Catalog &amp; Rx badges</figcaption></figure>
+  <figure><img src="assets/screenshots/mobile-05_stock.png" alt="Mobile Stock"><figcaption>FEFO Stock &amp; Expiry</figcaption></figure>
+  <figure><img src="assets/screenshots/mobile-09_reports_hub.png" alt="Mobile Reports Hub"><figcaption>Mobile Reports Hub</figcaption></figure>
+</div>
+
+<h3 id="mobile-rebrand">Rebrand app name, logo &amp; package / bundle ID</h3>
+<ul>
+  <li><strong>Android application ID &amp; Kotlin package:</strong> Update <code>namespace</code> and <code>applicationId</code> in <code>android/app/build.gradle.kts</code>, AND move <code>android/app/src/main/kotlin/com/pharmaflow/mobile/MainActivity.kt</code> to match your new package declaration so Android launches cleanly without <code>ClassNotFoundException</code>.</li>
+  <li><strong>Android display label:</strong> Update <code>android:label</code> in <code>android/app/src/main/AndroidManifest.xml</code>.</li>
+  <li><strong>iOS Bundle Identifier &amp; Team:</strong> Open <code>ios/Runner.xcworkspace</code> in Xcode, select the <em>Runner</em> target → <em>Signing &amp; Capabilities</em>, set your unique Bundle Identifier and Apple Development Team (<code>PrivacyInfo.xcprivacy</code> is pre-registered in Runner resources).</li>
+  <li><strong>Icons &amp; Splash:</strong> Replace masters in <code>assets/branding/</code> and regenerate using <code>dart run flutter_launcher_icons</code> and <code>dart run flutter_native_splash:create</code>.</li>
+</ul>
+
+<h3 id="mobile-signing">Android &amp; iOS release signing</h3>
+<p>Copy <code>android/key.properties.example</code> to <code>android/key.properties</code>, generate your upload keystore, and run a signed release build:</p>
+<pre><code>keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+flutter build appbundle --release --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code></pre>
+<p>For iOS App Store distribution on macOS:</p>
+<pre><code>flutter build ipa --release --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code></pre>
+
+<h3 id="mobile-firebase">Optional Firebase Push &amp; Email OTP</h3>
+<p><code>lib/firebase_options.dart</code> ships with template placeholders so the mobile app builds immediately without Firebase and delivers in-app alerts cleanly. To enable Firebase push notifications, run <code>flutterfire configure</code> in <code>main/mobile</code> and upload your Firebase Admin service-account JSON in <code>/admin/push</code>. Configure SMTP and optional OTP login policies in <code>/admin/email</code>.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+  <li><strong>Assets missing after deploy (500 Vite manifest error):</strong> Run <code>npm ci &amp;&amp; npm run build</code> inside <code>main/backend</code> before loading any page.</li>
+  <li><strong>Mobile API network error on real Android device:</strong> Plain <code>http://</code> URLs are blocked on physical devices; deploy an SSL certificate and pass <code>https://...</code> via <code>API_BASE_URL</code>.</li>
+  <li><strong>ClassNotFoundException after renaming Android package:</strong> Verify <code>package ...</code> at the top of <code>MainActivity.kt</code> and its folder path both match <code>applicationId</code> / <code>namespace</code> in <code>android/app/build.gradle.kts</code>.</li>
+</ul>
+
+<h2 id="credits">Credits, AI Disclosure, Costs &amp; License</h2>
+<ul>
+  <li><strong>Backend dependencies:</strong> Laravel Framework 13, Livewire 4, Laravel Sanctum 4, Barryvdh Laravel DOMPDF 3 (MIT), Tailwind CSS 4, Vite 8.</li>
+  <li><strong>Mobile dependencies:</strong> Flutter SDK, GetX, Dio, Equatable, Flutter Secure Storage, Intl, Firebase Core &amp; Messaging, Flutter Local Notifications, PDF &amp; Printing, Mobile Scanner, Timezone.</li>
+  <li><strong>Fonts &amp; icons:</strong> Google Fonts <em>Inter</em> and <em>Noto Sans Bengali</em> (SIL Open Font License 1.1, bundled in <code>assets/fonts/</code>); Material Icons &amp; Symbols (Apache 2.0).</li>
+  <li><strong>Outbound services &amp; Third-Party Costs:</strong> Hosting, domain/SSL, SMTP delivery, optional Firebase beyond free tiers, and Google Play / Apple Developer store accounts are procured and paid separately by the buyer.</li>
+  <li><strong>AI Disclosure:</strong> AI coding tools assisted in writing, refactoring, documenting, and generating preview graphics. All code, automated tests, and screens were reviewed and tested by the author.</li>
+  <li><strong>License &amp; Support:</strong> Regular License covers single pharmacy operation; commercial SaaS multi-tenant monetization requires an Envato <strong>Extended License</strong>. Technical support is handled exclusively through the CodeCanyon Comments and Support tab.</li>
+</ul>
+
+</div>
+</main>
+<a href="#top" class="to-top" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg></a>
+<script>
+(function () {
+  var groups = document.querySelectorAll('.nav-group');
+  function setOpen(group, open) {
+    group.classList.toggle('open', open);
+    var b = group.querySelector('.nav-expand');
+    if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  groups.forEach(function (g) {
+    var b = g.querySelector('.nav-expand');
+    if (b) b.addEventListener('click', function () { setOpen(g, !g.classList.contains('open')); });
+  });
+  var toggle = document.getElementById('nav-toggle');
+  document.querySelectorAll('.sidebar nav a').forEach(function (a) {
+    a.addEventListener('click', function () { if (toggle) toggle.checked = false; });
+  });
+  var links = {};
+  document.querySelectorAll('.sidebar nav a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  function activate(id) {
+    var a = links[id]; if (!a) return;
+    document.querySelectorAll('.sidebar nav a.active').forEach(function (x) { x.classList.remove('active'); });
+    a.classList.add('active');
+    var g = a.closest('.nav-group');
+    if (g && g.querySelector('ul')) setOpen(g, true);
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) activate(e.target.id); });
+    }, { rootMargin: '0px 0px -75% 0px' });
+    document.querySelectorAll('.content h2[id], .content h3[id]').forEach(function (h) { io.observe(h); });
+  }
+  activate(location.hash ? location.hash.slice(1) : 'introduction');
+  var topBtn = document.querySelector('.to-top');
+  window.addEventListener('scroll', function () { topBtn.classList.toggle('visible', window.scrollY > 600); }, { passive: true });
+  var root = document.documentElement;
+  function isDark() {
+    var t = root.getAttribute('data-theme');
+    return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  document.querySelectorAll('.theme-toggle').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('pharmaflow-docs-theme', next); } catch (e) {}
+    });
+  });
+  function copyText(text, done) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else { fallback(text, done); }
+  }
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  document.querySelectorAll('.content pre').forEach(function (pre) {
+    var code = pre.querySelector('code') || pre;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'copy-btn'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      copyText(code.innerText.replace(/\n$/, ''), function () {
+        b.textContent = 'Copied'; b.classList.add('done');
+        setTimeout(function () { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500);
+      });
+    });
+    pre.appendChild(b);
+  });
+  var sectionText = {};
+  var heads = document.querySelectorAll('.content h2[id], .content h3[id]');
+  heads.forEach(function (h, i) {
+    var text = h.textContent, n = h.nextElementSibling, stop = heads[i + 1];
+    while (n && n !== stop && !(n.matches && n.matches('h2, h3'))) { text += ' ' + n.textContent; n = n.nextElementSibling; }
+    sectionText[h.id] = text.toLowerCase();
+  });
+  var search = document.getElementById('doc-search'), empty = document.getElementById('no-results');
+  function runSearch() {
+    var q = search.value.trim().toLowerCase(), any = false;
+    groups.forEach(function (g) {
+      var main = g.querySelector('.nav-section'), subs = g.querySelectorAll(':scope > ul a');
+      if (!q) { g.style.display = ''; subs.forEach(function (a) { a.parentNode.style.display = ''; }); return; }
+      var subHit = false;
+      subs.forEach(function (a) {
+        var id = a.getAttribute('href').slice(1);
+        var hit = a.textContent.toLowerCase().indexOf(q) > -1 || (sectionText[id] || '').indexOf(q) > -1;
+        a.parentNode.style.display = hit ? '' : 'none';
+        if (hit) subHit = true;
+      });
+      var mainId = main.getAttribute('href').slice(1);
+      var mainHit = main.textContent.toLowerCase().indexOf(q) > -1 || (sectionText[mainId] || '').indexOf(q) > -1;
+      g.style.display = (mainHit || subHit) ? '' : 'none';
+      if (subHit) setOpen(g, true);
+      if (mainHit || subHit) any = true;
+    });
+    empty.style.display = (q && !any) ? 'block' : 'none';
+  }
+  search.addEventListener('input', runSearch);
+  document.addEventListener('keydown', function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+      e.preventDefault();
+      if (toggle && window.matchMedia('(max-width: 960px)').matches) toggle.checked = true;
+      search.focus();
+    }
+  });
+})();
+</script>
+</body>
+</html>
