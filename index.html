@@ -390,10 +390,17 @@ php artisan up</code></pre></li>
 <div class="warn"><strong>Recorded only:</strong> these methods record how the customer or supplier was paid. PharmaFlow does not process these payments, and the money never passes through the platform: the pharmacy collects it directly (cash, its own card machine, its own wallet account).</div>
 
 <h3 id="billing-gateways">Subscription billing &amp; payment gateways</h3>
+<div class="warn"><strong>Set your prices first:</strong> the United States plans (the default country) ship without a price, and a plan at $0 cannot be bought. Open <strong>Super Admin → Plans</strong>, choose each country tab and set a monthly price on every paid plan. Plans still missing one are marked <em>Set a price before pharmacies subscribe</em>.</div>
+<p>How a pharmacy's plan works:</p>
+<ul>
+  <li><strong>Free plan:</strong> the first unpriced plan in a country (Free, out of the box) never expires.</li>
+  <li><strong>Any other plan:</strong> a new pharmacy starts with a 14-day trial, then pays monthly under <strong>Settings → Plans and billing</strong>. Paying for the plan it already has (<strong>Renew</strong>) adds a month to the current end date. Paying for a different plan switches to it straight away for one month.</li>
+  <li><strong>After the end date:</strong> the pharmacy can still sign in and view its data, and can pay from the billing page, but cannot make changes until a payment is confirmed.</li>
+</ul>
 <p>Pharmacies pay <em>you</em>, the platform operator, for their plan. Set up how they can pay at <strong>Super Admin → Payment gateways</strong>:</p>
 <ul>
   <li><strong>Stripe (card checkout):</strong> the pharmacy is sent to Stripe's hosted checkout page. The plan switches only when Stripe confirms the payment through a signed webhook; returning to your site never activates anything on its own.</li>
-  <li><strong>Bank transfer:</strong> the pharmacy sees the bank details you enter, pays, and submits its transfer reference. The payment waits under <strong>Billing</strong> until you approve it.</li>
+  <li><strong>Bank transfer:</strong> the pharmacy sees the bank details you enter, pays, and submits its transfer reference. The payment waits under <strong>Billing</strong> until you approve it. While one payment is awaiting approval, the pharmacy cannot submit another.</li>
   <li><strong>Manual:</strong> you can still record a payment yourself under <strong>Billing → Record Payment</strong>.</li>
 </ul>
 <p>To set up Stripe:</p>
