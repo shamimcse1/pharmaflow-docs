@@ -147,6 +147,7 @@ pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
       <li class="nav-group">
         <div class="nav-row"><a href="#introduction" class="nav-section"><span class="nav-icon">📘</span>Introduction</a><button type="button" class="nav-expand" aria-expanded="false" aria-controls="nav-intro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button></div>
         <ul id="nav-intro">
+          <li><a href="#quick-start">Quick Start</a></li>
           <li><a href="#package-layout">Package layout</a></li>
           <li><a href="#demo-access">Live demo</a></li>
           <li><a href="#requirements">Requirements</a></li>
@@ -179,6 +180,8 @@ pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
         <ul id="nav-mobile">
           <li><a href="#mobile-dev-setup">Development tools setup</a></li>
           <li><a href="#mobile-run">Quick start &amp; API URL</a></li>
+          <li><a href="#mobile-device">Testing on a real phone</a></li>
+          <li><a href="#mobile-structure">App file structure</a></li>
           <li><a href="#mobile-rebrand">Rebrand app &amp; package ID</a></li>
           <li><a href="#mobile-signing">Android &amp; iOS release signing</a></li>
           <li><a href="#mobile-firebase">Optional Firebase &amp; Email OTP</a></li>
@@ -200,6 +203,12 @@ pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
         <div class="nav-row"><a href="#changelog" class="nav-section"><span class="nav-icon">🗒️</span>Changelog</a></div>
       </li>
       <li class="nav-group">
+        <div class="nav-row"><a href="#external-services" class="nav-section"><span class="nav-icon">🌐</span>External services</a></div>
+      </li>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#support" class="nav-section"><span class="nav-icon">📧</span>Support</a></div>
+      </li>
+      <li class="nav-group">
         <div class="nav-row"><a href="#credits" class="nav-section"><span class="nav-icon">📄</span>Credits, AI &amp; License</a></div>
       </li>
     </ul>
@@ -214,11 +223,14 @@ pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
 
 <p><strong>PharmaFlow</strong> is a multi-tenant pharmacy POS, ERP, accounting, and SaaS platform built with <strong>Laravel 13 + Livewire 4 + Tailwind CSS 4</strong> on the server and <strong>Flutter 3 (GetX)</strong> on iOS and Android.</p>
 
+<h3 id="quick-start">Quick Start</h3>
+<p>Five steps from upload to a working install. Each one links to its full guide.</p>
 <ol class="steps">
-  <li><a href="#backend-install"><strong>1. Install backend</strong><span>Deploy Laravel 13, MySQL 8, Vite assets, and migrations.</span></a></li>
-  <li><a href="#operator-seed"><strong>2. Seed admin &amp; plans</strong><span>Provision your platform operator and regional plan catalog.</span></a></li>
-  <li><a href="#mobile-run"><strong>3. Connect mobile app</strong><span>Point Flutter at <code>/api/v1</code> and test on Android/iOS.</span></a></li>
-  <li><a href="#mobile-signing"><strong>4. Rebrand &amp; release</strong><span>Set your bundle ID, icons, Firebase (optional), and upload keys.</span></a></li>
+  <li><a href="#backend-install"><strong>Install dependencies</strong><span>Upload <code>main/backend</code>, then run <code>composer install --no-dev --optimize-autoloader</code> and <code>npm ci &amp;&amp; npm run build</code>.</span></a></li>
+  <li><a href="#backend-install"><strong>Configure <code>.env</code></strong><span>Run <code>cp .env.example .env</code> and <code>php artisan key:generate</code>, then set <code>APP_URL</code> and the <code>DB_*</code> values.</span></a></li>
+  <li><a href="#operator-seed"><strong>Migrate &amp; create your admin</strong><span>Run <code>php artisan migrate --force</code>, then seed your Super Admin with your own email and password.</span></a></li>
+  <li><a href="#cron-queue"><strong>Start cron &amp; queue</strong><span>Add the <code>schedule:run</code> cron line and keep <code>queue:work</code> running.</span></a></li>
+  <li><a href="#mobile-run"><strong>Connect the mobile app</strong><span>Build with <code>--dart-define=API_BASE_URL=https://your-domain.com/api/v1</code>.</span></a></li>
 </ol>
 
 <h3 id="package-layout">Package layout</h3>
@@ -232,7 +244,23 @@ pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
 </table>
 
 <h3 id="demo-access">Live demo</h3>
-<p>Try the hosted evaluation demo at <a href="https://pharmaflow.dev-shamim.com/login" target="_blank" rel="noopener noreferrer">https://pharmaflow.dev-shamim.com/login</a> (runs in read-only demo mode with periodic sample resets). You can sign in as Pharmacy Owner using <code>owner@demo.test</code> / <code>password</code>, or click one of the demo role shortcuts on the login page.</p>
+<p>Try PharmaFlow before you install it. The demo runs in read-only demo mode and resets its sample data every 15 minutes.</p>
+<ul>
+  <li><strong>Web portal and Super Admin:</strong> <a href="https://pharmaflow.dev-shamim.com/login" target="_blank" rel="noopener noreferrer">https://pharmaflow.dev-shamim.com/login</a></li>
+  <li><strong>Android app:</strong> <a href="https://drive.google.com/file/d/1IilV8kkaJM8XC5O-DpVP1XBcs-_IFkd4/view?usp=sharing" target="_blank" rel="noopener noreferrer">download the demo APK</a>. It connects to the live demo.</li>
+</ul>
+<table>
+  <thead><tr><th>Account</th><th>Email</th><th>Password</th></tr></thead>
+  <tbody>
+    <tr><td>Pharmacy Owner</td><td><code>owner@demo.test</code></td><td><code>password</code></td></tr>
+    <tr><td>Manager</td><td><code>manager@demo.test</code></td><td><code>password</code></td></tr>
+    <tr><td>Pharmacist</td><td><code>pharmacist@demo.test</code></td><td><code>password</code></td></tr>
+    <tr><td>Cashier</td><td><code>cashier@demo.test</code></td><td><code>password</code></td></tr>
+    <tr><td>Accountant</td><td><code>accountant@demo.test</code></td><td><code>password</code></td></tr>
+    <tr><td>Super Admin (view only)</td><td><code>admin@demo.test</code></td><td><code>password</code></td></tr>
+  </tbody>
+</table>
+<p>The sign-in page lists these accounts: tap one to sign in. They exist only on the online demo. Your own installation has no demo accounts; you sign in with the Super Admin you create in <a href="#operator-seed">Create the first operator account</a>.</p>
 
 <h3 id="requirements">Server &amp; mobile requirements</h3>
 <table>
@@ -456,11 +484,40 @@ flutter run --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code>
   <figure><img src="assets/screenshots/mobile-09_reports_hub.png" alt="Mobile Reports Hub"><figcaption>Mobile Reports Hub</figcaption></figure>
 </div>
 
+<h3 id="mobile-device">Testing on a real phone</h3>
+<p>A real phone cannot reach the emulator and simulator addresses, and Android 9+ and iOS block plain <code>http://</code> traffic on devices. Give the app an HTTPS address that the phone can reach: your deployed server, a staging copy, or an HTTPS tunnel to the server on your computer.</p>
+<pre><code>cd main/mobile
+flutter run --dart-define=API_BASE_URL=https://staging.your-domain.com/api/v1</code></pre>
+<p>Connect the phone by USB (Android: turn on USB debugging; iOS: trust the computer and set your team in Xcode), then pick it with <code>flutter devices</code>.</p>
+
+<h3 id="mobile-structure">App file structure</h3>
+<p>The app in <code>main/mobile</code> is organized by feature. Most features have the same three layers, so once you know one you can find your way around all of them.</p>
+<table>
+  <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>lib/main.dart</code></td><td>Starts the app: checks <code>API_BASE_URL</code> (a release build without it shows a setup screen), loads the language, theme and saved session, then runs <code>app.dart</code>.</td></tr>
+    <tr><td><code>lib/app.dart</code></td><td>The root widget: themes, the list of screens (routes) and the bindings that create each screen's controller.</td></tr>
+    <tr><td><code>lib/core/config</code></td><td><code>app_config.dart</code> reads the API address from <code>API_BASE_URL</code>.</td></tr>
+    <tr><td><code>lib/core/design</code></td><td><code>tokens.dart</code> (colors, spacing, corner radius, shadows) and <code>typography.dart</code> (fonts).</td></tr>
+    <tr><td><code>lib/core/theme</code></td><td><code>app_theme.dart</code>: the light and dark themes built from the tokens.</td></tr>
+    <tr><td><code>lib/core/network</code></td><td>The API client (<code>api_client.dart</code>), the list of API addresses (<code>api_endpoints.dart</code>) and the response format.</td></tr>
+    <tr><td><code>lib/core/session</code></td><td>The signed-in user, the sign-in token (kept in secure storage) and the selected branch.</td></tr>
+    <tr><td><code>lib/core/localization</code></td><td>English and Bengali in <code>app_translations.dart</code>; Hindi, Arabic, Spanish and French in <code>translations/</code>.</td></tr>
+    <tr><td><code>lib/core/push</code></td><td>Firebase push messages and local notifications (optional).</td></tr>
+    <tr><td><code>lib/core/router</code></td><td><code>app_routes.dart</code>: the route names.</td></tr>
+    <tr><td><code>lib/core/widgets</code></td><td>Shared widgets: cards, sheets, dialogs, loading skeletons, empty and error states.</td></tr>
+    <tr><td><code>lib/features/&lt;feature&gt;</code></td><td>One folder per area: auth, home, sales, catalog, inventory, purchasing, customers, prescription, accounting, reports, notifications, profile, settings and subscription. Each has <code>data/</code> (API calls and models), <code>domain/</code> (entities and repository contracts) and <code>presentation/</code> (screens, controllers, bindings and widgets); home has only <code>presentation/</code>.</td></tr>
+    <tr><td><code>assets/branding</code>, <code>assets/fonts</code></td><td>App icon and splash images; the bundled fonts.</td></tr>
+  </tbody>
+</table>
+
 <h3 id="mobile-rebrand">Rebrand app name, logo &amp; package / bundle ID</h3>
 <ul>
   <li><strong>Android application ID &amp; Kotlin package:</strong> Update <code>namespace</code> and <code>applicationId</code> in <code>android/app/build.gradle.kts</code>, AND move <code>android/app/src/main/kotlin/com/pharmaflow/mobile/MainActivity.kt</code> to match your new package declaration so Android launches cleanly without <code>ClassNotFoundException</code>.</li>
   <li><strong>Android display label:</strong> Update <code>android:label</code> in <code>android/app/src/main/AndroidManifest.xml</code>.</li>
   <li><strong>iOS Bundle Identifier &amp; Team:</strong> Open <code>ios/Runner.xcworkspace</code> in Xcode, select the <em>Runner</em> target → <em>Signing &amp; Capabilities</em>, set your unique Bundle Identifier and Apple Development Team (<code>PrivacyInfo.xcprivacy</code> is pre-registered in Runner resources).</li>
+  <li><strong>Colors:</strong> the accent is emerald. Change <code>accent</code>, <code>accentHover</code>, <code>accentEnd</code> and the header gradient (<code>headerStart</code>, <code>headerEnd</code>) in both <code>AppColors.light</code> and <code>AppColors.dark</code> in <code>lib/core/design/tokens.dart</code>.</li>
+  <li><strong>Font:</strong> the app bundles Inter, with Noto Sans Bengali and Noto Naskh Arabic for those scripts. To use another font, add its files to <code>assets/fonts/</code>, list them under <code>fonts</code> in <code>pubspec.yaml</code>, and change <code>family</code> in <code>lib/core/design/typography.dart</code>.</li>
   <li><strong>Icons &amp; Splash:</strong> Replace masters in <code>assets/branding/</code> and regenerate using <code>dart run flutter_launcher_icons</code> and <code>dart run flutter_native_splash:create</code>.</li>
 </ul>
 <figure>
@@ -605,14 +662,38 @@ flutter test</code></pre>
   <li>Flutter app for Android and iOS on the same REST API, in six languages.</li>
 </ul>
 
+<h2 id="external-services">External services</h2>
+<p>PharmaFlow runs on your own server. It contacts these outside services only in the cases listed:</p>
+<table>
+  <thead><tr><th>Service</th><th>When it is contacted</th></tr></thead>
+  <tbody>
+    <tr><td>Your mail server (SMTP)</td><td>Password reset codes and, if you turn them on, email sign-in codes.</td></tr>
+    <tr><td>Firebase Cloud Messaging (<code>fcm.googleapis.com</code>, <code>oauth2.googleapis.com</code>)</td><td>Only when push notifications are configured. The app also connects to Firebase only then.</td></tr>
+    <tr><td>Stripe (<code>api.stripe.com</code>)</td><td>Only when you turn on card payments for pharmacy subscriptions. Bank transfer payments contact no outside service.</td></tr>
+    <tr><td>Mendeley Data (<code>data.mendeley.com</code>)</td><td>Only when you run <code>php artisan catalog:import-medicines</code> to download the optional medicine reference list.</td></tr>
+  </tbody>
+</table>
+<p><strong>Costs of third-party services:</strong> these services run on your own accounts, and you are responsible for any costs they charge: hosting, domain and SSL, your SMTP or email provider, Firebase usage beyond Google's free tier, <a href="https://stripe.com/pricing" target="_blank" rel="noopener noreferrer">Stripe processing fees</a>, and Google Play and Apple Developer accounts. The PharmaFlow price covers the source code and documentation only.</p>
+
+<h2 id="support">Support</h2>
+<p>Many answers are already in <a href="#troubleshooting">Troubleshooting</a> and the <a href="#faq">FAQ</a>. For anything else, use the Support tab on the PharmaFlow item page on CodeCanyon. Support follows <a href="https://themeforest.net/page/item_support_policy" target="_blank" rel="noopener noreferrer">Envato's item support policy</a>: questions about the item and fixes for reported bugs. Customization, installation on your server, and third-party services such as your host, mail provider, Firebase, Stripe, Apple and Google Play accounts are outside item support.</p>
+<p>To help us answer quickly, include:</p>
+<ul>
+  <li>which part it is about: the pharmacy web portal, Super Admin, the API or the mobile app, and Android or iOS;</li>
+  <li>the exact error message, and the step or command that caused it;</li>
+  <li>your versions: the PharmaFlow version (see the <a href="#changelog">Changelog</a>), <code>php -v</code> for the server and <code>flutter --version</code> for the app;</li>
+  <li>for a server error, the last lines of <code>storage/logs/laravel.log</code>, with passwords and keys removed.</li>
+</ul>
+
 <h2 id="credits">Credits, AI Disclosure, Costs &amp; License</h2>
 <ul>
   <li><strong>Backend dependencies:</strong> Laravel Framework 13, Livewire 4, Laravel Sanctum 4, Barryvdh Laravel DOMPDF 3 (MIT), Tailwind CSS 4, Vite 8.</li>
   <li><strong>Mobile dependencies:</strong> Flutter SDK, GetX, Dio, Equatable, Flutter Secure Storage, Intl, Firebase Core &amp; Messaging, Flutter Local Notifications, PDF &amp; Printing, Mobile Scanner, Image Picker, Timezone.</li>
   <li><strong>Fonts &amp; icons:</strong> Google Fonts <em>Inter</em>, <em>Noto Sans Bengali</em> and <em>Noto Naskh Arabic</em> (SIL Open Font License 1.1, bundled in <code>assets/fonts/</code>); Material Icons &amp; Symbols (Apache 2.0).</li>
-  <li><strong>Outbound services &amp; Third-Party Costs:</strong> Hosting, domain/SSL, SMTP delivery, optional Firebase beyond free tiers, <a href="https://stripe.com/pricing" target="_blank" rel="noopener noreferrer">Stripe</a> processing fees (only if you enable it; the backend then calls <code>api.stripe.com</code>), and Google Play / Apple Developer store accounts are procured and paid separately by the buyer.</li>
-  <li><strong>AI Disclosure:</strong> AI coding tools assisted in writing, refactoring, documenting, and generating preview graphics. All code, automated tests, and screens were reviewed and tested by the author.</li>
-  <li><strong>License &amp; Support:</strong> Regular License covers single pharmacy operation; commercial SaaS multi-tenant monetization requires an Envato <strong>Extended License</strong>. Technical support is handled exclusively through the CodeCanyon Comments and Support tab.</li>
+  <li><strong>Optional medicine reference data:</strong> Rahman &amp; Khan, <em>Medicinal Products in Bangladesh</em> (University of Dhaka, 2024), <a href="https://data.mendeley.com/datasets/zhtvkny53n/1" target="_blank" rel="noopener noreferrer">Mendeley Data</a>, CC BY 4.0. Not included in the package; it is downloaded only when you run the import command.</li>
+  <li><strong>Third-party costs:</strong> see <a href="#external-services">External services</a>.</li>
+  <li><strong>AI Disclosure:</strong> AI coding tools (Claude Code by Anthropic) assisted in writing, refactoring, documenting, and generating preview graphics. All code, automated tests, and screens were reviewed and tested by the author.</li>
+  <li><strong>License &amp; Support:</strong> Regular License covers single pharmacy operation; commercial SaaS multi-tenant monetization requires an Envato <strong>Extended License</strong>. Support is handled through CodeCanyon; see <a href="#support">Support</a>.</li>
 </ul>
 
 </div>
