@@ -158,6 +158,9 @@ pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
           <li><a href="#clean-install">Clean installation</a></li>
           <li><a href="#operator-seed">Create operator account</a></li>
           <li><a href="#cron-queue">Scheduler &amp; queue worker</a></li>
+          <li><a href="#web-server">Web server (Nginx / Apache)</a></li>
+          <li><a href="#shared-hosting">Shared hosting (cPanel)</a></li>
+          <li><a href="#updating">Updating &amp; backups</a></li>
           <li><a href="#regional-defaults">Countries, currencies &amp; locales</a></li>
         </ul>
       </li>
@@ -166,11 +169,15 @@ pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
         <ul id="nav-web">
           <li><a href="#tenant-portal">Tenant Pharmacy Portal</a></li>
           <li><a href="#control-plane">Super Admin Control Plane</a></li>
+          <li><a href="#payment-methods">Payment methods</a></li>
+          <li><a href="#billing-gateways">Subscription billing &amp; gateways</a></li>
+          <li><a href="#web-branding">Branding the web panel</a></li>
         </ul>
       </li>
       <li class="nav-group">
         <div class="nav-row"><a href="#mobile" class="nav-section"><span class="nav-icon">📱</span>Flutter Mobile App</a><button type="button" class="nav-expand" aria-expanded="false" aria-controls="nav-mobile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button></div>
         <ul id="nav-mobile">
+          <li><a href="#mobile-dev-setup">Development tools setup</a></li>
           <li><a href="#mobile-run">Quick start &amp; API URL</a></li>
           <li><a href="#mobile-rebrand">Rebrand app &amp; package ID</a></li>
           <li><a href="#mobile-signing">Android &amp; iOS release signing</a></li>
@@ -178,7 +185,19 @@ pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
         </ul>
       </li>
       <li class="nav-group">
+        <div class="nav-row"><a href="#api-reference" class="nav-section"><span class="nav-icon">🔌</span>API Reference</a></div>
+      </li>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#architecture" class="nav-section"><span class="nav-icon">🧱</span>Architecture &amp; Tests</a></div>
+      </li>
+      <li class="nav-group">
         <div class="nav-row"><a href="#troubleshooting" class="nav-section"><span class="nav-icon">🔧</span>Troubleshooting</a></div>
+      </li>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#faq" class="nav-section"><span class="nav-icon">💬</span>FAQ</a></div>
+      </li>
+      <li class="nav-group">
+        <div class="nav-row"><a href="#changelog" class="nav-section"><span class="nav-icon">🗒️</span>Changelog</a></div>
       </li>
       <li class="nav-group">
         <div class="nav-row"><a href="#credits" class="nav-section"><span class="nav-icon">📄</span>Credits, AI &amp; License</a></div>
@@ -213,7 +232,7 @@ pre:hover .copy-btn, .copy-btn:focus-visible, .copy-btn.done { opacity: 1; }
 </table>
 
 <h3 id="demo-access">Live demo</h3>
-<p>Try the hosted evaluation demo at <a href="https://demo.pharmaflow.dev-shamim.com/login" target="_blank" rel="noopener noreferrer">https://demo.pharmaflow.dev-shamim.com/login</a> (runs in read-only demo mode with periodic sample resets). You can sign in as Pharmacy Owner using <code>owner@demo.test</code> / <code>password</code>, or click one of the demo role shortcuts on the login page.</p>
+<p>Try the hosted evaluation demo at <a href="https://pharmaflow.dev-shamim.com/login" target="_blank" rel="noopener noreferrer">https://pharmaflow.dev-shamim.com/login</a> (runs in read-only demo mode with periodic sample resets). You can sign in as Pharmacy Owner using <code>owner@demo.test</code> / <code>password</code>, or click one of the demo role shortcuts on the login page.</p>
 
 <h3 id="requirements">Server &amp; mobile requirements</h3>
 <table>
@@ -243,16 +262,79 @@ php artisan optimize</code></pre>
 
 <h3 id="operator-seed">Create the first operator account</h3>
 <p>By design, no default admin password is active in production. Provide your own strong password once via environment variables when running seeders:</p>
-<pre><code>SEED_SUPER_ADMINS=true \
+<pre><code>php artisan config:clear
+SEED_SUPER_ADMINS=true \
 SUPER_ADMIN_EMAIL="you@your-domain.com" \
 SUPER_ADMIN_PASSWORD="ReplaceWithAStrongPassword!" \
 php artisan db:seed --force</code></pre>
-<p>To import optional English/USD sample pharmacies (for testing only, never on live customer databases), pass <code>SEED_DEMO_DATA=true</code> in a staging environment.</p>
+<p><code>SUPER_ADMIN_EMAIL</code> is required: it is the only administrator a real install creates. Run <code>php artisan optimize</code> again afterwards.</p>
+<p>To import optional English/USD sample pharmacies (for testing only, never on live customer databases), pass <code>SEED_DEMO_DATA=true</code> in a staging environment. Only then is the preview administrator <code>admin@pharmaflow.test</code> created as well.</p>
 
 <h3 id="cron-queue">Scheduler &amp; queue worker</h3>
 <p>Add a cron entry running every minute for alert scans (expired stock, expiring batches, low stock) and scheduled tasks, and run a Supervisor queue worker if using database queues:</p>
 <pre><code>* * * * * php /path/to/main/backend/artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1
 php /path/to/main/backend/artisan queue:work --sleep=3 --tries=3</code></pre>
+
+<h3 id="web-server">Web server (Nginx / Apache)</h3>
+<p>Point the site's document root at <code>main/backend/public</code>, never at <code>main/backend</code>. Serve it over HTTPS: the mobile app and browsers need it.</p>
+<p><strong>Apache:</strong> <code>public/.htaccess</code> is included. Enable <code>mod_rewrite</code> and allow overrides (<code>AllowOverride All</code>) for the document root.</p>
+<p><strong>Nginx</strong> (adjust the domain, path and PHP-FPM socket to your server):</p>
+<pre><code>server {
+    listen 80;
+    server_name pharmacy.your-domain.com;
+    root /var/www/pharmaflow/main/backend/public;
+    index index.php;
+    charset utf-8;
+    client_max_body_size 20M;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}</code></pre>
+<p>Then add HTTPS, for example with Let's Encrypt (<code>certbot --nginx</code>). The web server user must be able to write to <code>storage/</code> and <code>bootstrap/cache/</code>:</p>
+<pre><code>chown -R www-data:www-data storage bootstrap/cache
+chmod -R 775 storage bootstrap/cache</code></pre>
+
+<h3 id="shared-hosting">Shared hosting (cPanel)</h3>
+<ol>
+  <li><strong>Upload:</strong> upload <code>main/backend</code> to a folder in your home directory, outside <code>public_html</code> (for example <code>pharmaflow</code>).</li>
+  <li><strong>Document root:</strong> in <strong>Domains</strong>, set the domain's or subdomain's document root to <code>pharmaflow/public</code>.</li>
+  <li><strong>PHP:</strong> in <strong>Select PHP Version</strong> or <strong>MultiPHP Manager</strong>, choose PHP 8.3 or newer and enable the extensions listed under Requirements.</li>
+  <li><strong>Database:</strong> create a MySQL database and user in <strong>MySQL Databases</strong> and give the user all privileges on it.</li>
+  <li><strong>Dependencies:</strong> if your host has Terminal or SSH with Composer and Node.js, run the commands from <a href="#clean-install">Clean production installation</a> there. If not, run <code>composer install --no-dev --optimize-autoloader</code> and <code>npm ci &amp;&amp; npm run build</code> on your computer and upload the resulting <code>vendor/</code> and <code>public/build/</code> folders.</li>
+  <li><strong>Configure and migrate:</strong> create <code>.env</code> from <code>.env.example</code>, then run <code>php artisan key:generate</code>, <code>php artisan migrate --force</code>, <code>php artisan storage:link</code> and <code>php artisan optimize</code> from Terminal, and <a href="#operator-seed">create the first operator account</a>.</li>
+  <li><strong>Cron Jobs:</strong> add the scheduler every minute. Shared hosts usually have no Supervisor, so also run the queue from cron:
+<pre><code>* * * * * cd ~/pharmaflow &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1
+* * * * * cd ~/pharmaflow &amp;&amp; php artisan queue:work --stop-when-empty &gt;&gt; /dev/null 2&gt;&amp;1</code></pre></li>
+</ol>
+
+<h3 id="updating">Updating &amp; backups</h3>
+<p>The scheduler runs <code>backup:run</code> every night at 02:00: it dumps the database, compresses it to the disk set in <code>BACKUP_DISK</code> and keeps <code>BACKUP_RETENTION_DAYS</code> days (14 by default). Run <code>php artisan backup:run</code> by hand before an update, and <code>php artisan backup:list</code> to see the copies. Keep a copy off the server too.</p>
+<p>To install a new version:</p>
+<ol>
+  <li>Back up the database (<code>php artisan backup:run</code>) and your <code>.env</code> and <code>storage/app</code> folder.</li>
+  <li>Put the site in maintenance mode: <code>php artisan down</code>.</li>
+  <li>Replace the application files with the new <code>main/backend</code>, keeping your <code>.env</code> and <code>storage/</code>.</li>
+  <li>Run the update commands:
+<pre><code>composer install --no-dev --optimize-autoloader
+npm ci &amp;&amp; npm run build
+php artisan migrate --force
+php artisan optimize
+php artisan queue:restart
+php artisan up</code></pre></li>
+  <li>Rebuild and republish the mobile app if the release notes in the <a href="#changelog">Changelog</a> mention app changes.</li>
+</ol>
+<div class="warn"><strong>Keep APP_KEY:</strong> never generate a new key during an update. Saved gateway, email and push credentials are encrypted with it (see <a href="#billing-gateways">APP_PREVIOUS_KEYS</a>).</div>
 
 <h3 id="regional-defaults">Countries, currencies &amp; locales</h3>
 <p>PharmaFlow ships with <strong>English (<code>en</code>)</strong> and <strong>USD (<code>$</code>)</strong> under the <code>global</code> profile by default in <code>config/pharmacy.php</code> and <code>.env.example</code>. Supported presets include <code>global</code> (US), <code>united_kingdom</code> (GBP), <code>india</code> (INR), <code>bangladesh</code> (BDT), <code>canada</code> (CAD), <code>australia</code> (AUD), <code>united_arab_emirates</code> (AED), and <code>nigeria</code> (NGN), plus 6 full translations (<code>en</code>, <code>bn</code>, <code>hi</code>, <code>ar</code> RTL, <code>es</code>, <code>fr</code>).</p>
@@ -261,6 +343,7 @@ php /path/to/main/backend/artisan queue:work --sleep=3 --tries=3</code></pre>
 
 <h3 id="tenant-portal">Tenant Pharmacy Portal</h3>
 <p>Pharmacy owners and branch staff sign in at <code>/login</code> to access real-time analytics, POS billing with FEFO batch deduction, clinical prescriptions, supplier purchasing, and automated double-entry accounting.</p>
+<p>Also included: sale returns (a recorded return can be withdrawn with a reason) and a blind-count day close, customer due collection, staff, custom roles and branches, stock adjustments and branch transfers, supplier returns, period, gross-profit, stock-movement and expiry-loss reports, editable settings, a <strong>Billing</strong> page with payment history and PDF receipts, and forgot/reset password by a 6-digit email code.</p>
 <figure>
   <img src="assets/screenshots/01_dashboard.png" alt="PharmaFlow Tenant Pharmacy Dashboard">
   <figcaption>Tenant Dashboard showing live sales, register balance, receivables, payables, low-stock, and expiring batch alerts in USD.</figcaption>
@@ -287,7 +370,7 @@ php /path/to/main/backend/artisan queue:work --sleep=3 --tries=3</code></pre>
 </figure>
 
 <h3 id="control-plane">Super Admin Control Plane</h3>
-<p>Platform operators manage pharmacy tenants, multi-country subscription plans, tax templates, payment method grants, manual billing approvals, Email OTP SMTP, and mobile push configuration at <code>/admin</code>.</p>
+<p>Platform operators manage pharmacy tenants, multi-country subscription plans, tax templates, the payment methods catalogue, subscription billing and payment gateways, Email OTP SMTP, and mobile push configuration at <code>/admin</code>.</p>
 <figure>
   <img src="assets/screenshots/07_admin_overview.png" alt="PharmaFlow Super Admin Control Plane Overview">
   <figcaption>Control Plane Overview displaying active tenants, MRR, and multi-currency reporting.</figcaption>
@@ -297,13 +380,59 @@ php /path/to/main/backend/artisan queue:work --sleep=3 --tries=3</code></pre>
   <figcaption>Tenant directory listing each pharmacy's country, currency, subscription tier, branches, and staff count.</figcaption>
 </figure>
 
+<h3 id="payment-methods">Payment methods</h3>
+<p>The ways a pharmacy can record how it was paid at the counter and how it paid a supplier come from one catalogue at <strong>Super Admin → Payment Methods</strong>. The install ships with Cash, Card, Bank, bKash and Nagad (Bangladesh), UPI (India) and Check (United States and Canada).</p>
+<ul>
+  <li><strong>Add or edit a method:</strong> give it a name, a type (cash, card, wallet, bank, check or other), the countries it is offered in (leave empty for every country) and where it is used (counter sales, supplier payments or both). The key cannot change after it is created.</li>
+  <li><strong>Turn a method off for everyone</strong> by setting it to Inactive, or <strong>block it for one pharmacy</strong> in the <strong>Per pharmacy</strong> list. Cash is a system method and is always available.</li>
+  <li><strong>Pharmacies choose their own:</strong> under <strong>Settings → Payment methods</strong>, the owner switches each method offered in their country on or off.</li>
+</ul>
+<div class="warn"><strong>Recorded only:</strong> these methods record how the customer or supplier was paid. PharmaFlow does not process these payments, and the money never passes through the platform: the pharmacy collects it directly (cash, its own card machine, its own wallet account).</div>
+
+<h3 id="billing-gateways">Subscription billing &amp; payment gateways</h3>
+<p>Pharmacies pay <em>you</em>, the platform operator, for their plan. Set up how they can pay at <strong>Super Admin → Payment gateways</strong>:</p>
+<ul>
+  <li><strong>Stripe (card checkout):</strong> the pharmacy is sent to Stripe's hosted checkout page. The plan switches only when Stripe confirms the payment through a signed webhook; returning to your site never activates anything on its own.</li>
+  <li><strong>Bank transfer:</strong> the pharmacy sees the bank details you enter, pays, and submits its transfer reference. The payment waits under <strong>Billing</strong> until you approve it.</li>
+  <li><strong>Manual:</strong> you can still record a payment yourself under <strong>Billing → Record Payment</strong>.</li>
+</ul>
+<p>To set up Stripe:</p>
+<ol>
+  <li>In the <a href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer">Stripe Dashboard</a>, copy your secret key (<code>sk_test_…</code> in test mode, <code>sk_live_…</code> in live mode).</li>
+  <li>Under <strong>Developers → Webhooks</strong>, add an endpoint with the <strong>Webhook URL</strong> shown on the Stripe card in PharmaFlow (<code>https://your-domain.com/api/v1/billing/webhooks/stripe</code>) and select the events <code>checkout.session.completed</code> and <code>checkout.session.async_payment_succeeded</code>. Copy its signing secret (<code>whsec_…</code>).</li>
+  <li>In PharmaFlow, open <strong>Configure</strong> on the Stripe card, choose Test or Live mode, paste both secrets, press <strong>Test connection</strong>, tick <strong>Offer this gateway to pharmacies</strong> and save.</li>
+  <li>Optionally limit a gateway to some currencies (for example <code>USD, GBP</code>). A pharmacy only sees a gateway that accepts its plan's currency; otherwise it sees the contact option.</li>
+</ol>
+<p>Secrets are stored encrypted and are never shown again; leave a field blank to keep the saved value. If a payment arrives for a different amount or currency than the plan, it is not activated and waits under Billing for you to check.</p>
+<div class="warn"><strong>Changing APP_KEY:</strong> gateway, email and push credentials are encrypted with <code>APP_KEY</code>. If you ever rotate it, put the old key in <code>APP_PREVIOUS_KEYS</code> in <code>.env</code> (comma-separated) so the saved credentials can still be read, then re-save them.</div>
+
+<h3 id="web-branding">Branding the web panel</h3>
+<ul>
+  <li><strong>Product name:</strong> set <code>APP_NAME</code> in <code>.env</code>. Emails, receipts and most screens use it. A few places spell out the name directly: search for <code>PharmaFlow</code> in <code>resources/views</code>, <code>app/Modules/*/Resources/views</code>, <code>public/site.webmanifest</code> and the translation files in <code>lang/*.json</code>, and replace it.</li>
+  <li><strong>Logo:</strong> the round monogram on sign-in pages and in the sidebars is an inline SVG in <code>resources/views/components/brand/mark.blade.php</code>. Replace the SVG with your own.</li>
+  <li><strong>Icons:</strong> replace <code>public/favicon.ico</code> and the PNG files in <code>public/icons/</code>, keeping their file names and sizes.</li>
+  <li><strong>Colors:</strong> the accent color is Tailwind's emerald palette. To change it, override the shades in the <code>@theme</code> block of <code>resources/css/app.css</code> (for example <code>--color-emerald-600: #1d4ed8;</code> for each shade you use), then run <code>npm run build</code>.</li>
+</ul>
+<p>Run <code>php artisan optimize</code> after changing <code>.env</code>, and <code>npm run build</code> after changing CSS or views that use new classes.</p>
+
 <h2 id="mobile">Flutter Mobile App</h2>
+
+<h3 id="mobile-dev-setup">Development tools setup</h3>
+<ol>
+  <li><strong>Flutter:</strong> install Flutter 3.44 or newer (Dart 3.12+) from <a href="https://docs.flutter.dev/get-started/install" target="_blank" rel="noopener noreferrer">docs.flutter.dev</a> and add it to your <code>PATH</code>.</li>
+  <li><strong>Android:</strong> install <a href="https://developer.android.com/studio" target="_blank" rel="noopener noreferrer">Android Studio</a> with the Flutter and Dart plugins. In <strong>SDK Manager</strong>, install Android SDK Platform 37 and the command-line tools, then run <code>flutter doctor --android-licenses</code>. The app runs on Android 7.0 (API 24) and newer.</li>
+  <li><strong>iOS (macOS only):</strong> install Xcode 16 or newer from the App Store and CocoaPods (<code>sudo gem install cocoapods</code>), then open Xcode once to finish installing its components. The app runs on iOS 15.0 and newer.</li>
+  <li><strong>Check:</strong> run <code>flutter doctor</code> and fix anything it reports before building.</li>
+  <li><strong>Open the project:</strong> open <code>main/mobile</code> in Android Studio or VS Code, run <code>flutter pub get</code>, start an emulator or connect a device, and continue below.</li>
+</ol>
 
 <h3 id="mobile-run">Quick start &amp; API URL</h3>
 <p>The Flutter client builds cleanly out of the box and targets emulator/simulator loopback hosts in local debug builds. For physical devices or production builds, pass your HTTPS API endpoint via <code>--dart-define</code>:</p>
 <pre><code>cd main/mobile
 flutter pub get
 flutter run --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code></pre>
+<div class="warn"><strong>Release builds need <code>API_BASE_URL</code>:</strong> a release build made without it shows a setup screen instead of the app.</div>
+<p>The app also covers returns, day close, due collection, stock adjustments and transfers, prescription image upload from the camera or gallery, reports, editable settings, <strong>My plan</strong>, and password reset, in English, Bengali, Hindi, Arabic (RTL), Spanish and French.</p>
 <div class="warn"><strong>Android &amp; iOS network policy:</strong> Android 9+ and iOS App Transport Security block plain <code>http://</code> traffic on real devices. Always use an <code>https://</code> API URL for physical devices and store releases.</div>
 
 <div class="phones">
@@ -324,8 +453,15 @@ flutter run --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code>
 </ul>
 
 <h3 id="mobile-signing">Android &amp; iOS release signing</h3>
-<p>Copy <code>android/key.properties.example</code> to <code>android/key.properties</code>, generate your upload keystore, and run a signed release build:</p>
-<pre><code>keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+<p>An Android release build fails unless <code>android/key.properties</code> exists. Generate your upload keystore, copy <code>android/key.properties.example</code> to <code>android/key.properties</code>, fill it in (<code>storeFile</code> is resolved from <code>android/app/</code>), and run a signed release build. Never commit the keystore or <code>key.properties</code>.</p>
+<pre><code>keytool -genkey -v -keystore android/app/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+
+# android/key.properties
+storePassword=your-store-password
+keyPassword=your-key-password
+keyAlias=upload
+storeFile=../app/upload-keystore.jks
+
 flutter build appbundle --release --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code></pre>
 <p>For iOS App Store distribution on macOS:</p>
 <pre><code>flutter build ipa --release --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code></pre>
@@ -333,19 +469,79 @@ flutter build appbundle --release --dart-define=API_BASE_URL=https://api.your-do
 <h3 id="mobile-firebase">Optional Firebase Push &amp; Email OTP</h3>
 <p><code>lib/firebase_options.dart</code> ships with template placeholders so the mobile app builds immediately without Firebase and delivers in-app alerts cleanly. To enable Firebase push notifications, run <code>flutterfire configure</code> in <code>main/mobile</code> and upload your Firebase Admin service-account JSON in <code>/admin/push</code>. Configure SMTP and optional OTP login policies in <code>/admin/email</code>.</p>
 
+<h2 id="api-reference">API Reference</h2>
+<p>The mobile app and any client of your own use the REST API at <code>https://your-domain.com/api/v1</code>. A ready-to-use Postman collection is included: <a href="api/PharmaFlow.postman_collection.json"><code>documentation/api/PharmaFlow.postman_collection.json</code></a>. It holds every endpoint (137 requests in 16 folders), with the fields each one accepts.</p>
+<ol>
+  <li>In <a href="https://www.postman.com/downloads/" target="_blank" rel="noopener noreferrer">Postman</a>, choose <strong>Import</strong> and select the collection file.</li>
+  <li>Open the collection's <strong>Variables</strong> and set <code>base_url</code>, <code>email</code> and <code>password</code> (a pharmacy owner or staff account; super admins cannot use the API).</li>
+  <li>Run <strong>Auth → Login</strong>. The token is saved automatically and sent as a Bearer token with every other request. If email OTP is turned on, Login returns a challenge instead: run <strong>Auth → Verify otp</strong> with the emailed code.</li>
+</ol>
+<table>
+  <tr><th>Topic</th><th>Details</th></tr>
+  <tr><td>Authentication</td><td>Laravel Sanctum bearer tokens: <code>Authorization: Bearer &lt;token&gt;</code>. <strong>Sign out → Logout</strong> revokes the token.</td></tr>
+  <tr><td>Headers</td><td>Send <code>Accept: application/json</code>. Send <code>Accept-Language</code> (<code>en</code>, <code>bn</code>, <code>hi</code>, <code>ar</code>, <code>es</code>, <code>fr</code>) for translated messages.</td></tr>
+  <tr><td>Errors</td><td><code>401</code> missing or expired token, <code>403</code> missing permission or plan feature, <code>404</code> not found in your pharmacy, <code>422</code> validation errors with a <code>message</code> and an <code>errors</code> object per field, <code>429</code> too many attempts.</td></tr>
+  <tr><td>Rate limits</td><td>Sign-in is limited to 10 attempts a minute, and code resend and forgot-password to 5 a minute.</td></tr>
+  <tr><td>Records</td><td>Records are addressed by <code>uuid</code>, never by database id. Every request only sees the signed-in pharmacy's data.</td></tr>
+</table>
+
+<h2 id="architecture">Architecture &amp; Tests</h2>
+<ul>
+  <li><strong>Backend modules:</strong> <code>main/backend/app/Modules</code> holds one folder per area (Accounting, Auth, Catalog, Customers, Demo, Inventory, Notification, Prescription, Purchasing, Reports, Sales, Settings, Team, Tenancy), each with its own routes, models, services, Livewire screens, views and migrations.</li>
+  <li><strong>Web:</strong> the pharmacy portal and the Super Admin control plane (<code>/admin</code>) are Livewire 4 screens styled with Tailwind CSS 4. Pharmacy staff and platform operators sign in through separate guards.</li>
+  <li><strong>API:</strong> <code>/api/v1</code> serves the mobile app with Sanctum tokens, using the same services as the web screens.</li>
+  <li><strong>Tenant isolation:</strong> every pharmacy record carries its <code>tenant_id</code>, and queries are scoped to the signed-in pharmacy automatically.</li>
+  <li><strong>Mobile app:</strong> <code>main/mobile/lib/features</code> has one folder per feature (screens, controllers, repositories) and <code>lib/core</code> holds shared networking, session, design, localization and widgets. State and navigation use GetX.</li>
+</ul>
+<p><strong>Running the tests:</strong></p>
+<pre><code>cd main/backend
+php artisan test        # uses an in-memory SQLite database, no setup needed
+
+cd main/mobile
+flutter analyze
+flutter test</code></pre>
+
 <h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
   <li><strong>Assets missing after deploy (500 Vite manifest error):</strong> Run <code>npm ci &amp;&amp; npm run build</code> inside <code>main/backend</code> before loading any page.</li>
   <li><strong>Mobile API network error on real Android device:</strong> Plain <code>http://</code> URLs are blocked on physical devices; deploy an SSL certificate and pass <code>https://...</code> via <code>API_BASE_URL</code>.</li>
+  <li><strong>A Stripe payment went through but the plan did not change:</strong> In the Stripe Dashboard, open the webhook endpoint and check its recent deliveries. A <code>400</code> response means the signing secret in PharmaFlow does not match the endpoint's; paste it again. The server's clock must also be correct, because signatures older than 5 minutes are refused.</li>
+  <li><strong>Saved credentials stopped working after changing APP_KEY:</strong> Add the old key to <code>APP_PREVIOUS_KEYS</code>, run <code>php artisan optimize</code>, then re-save the credentials.</li>
   <li><strong>ClassNotFoundException after renaming Android package:</strong> Verify <code>package ...</code> at the top of <code>MainActivity.kt</code> and its folder path both match <code>applicationId</code> / <code>namespace</code> in <code>android/app/build.gradle.kts</code>.</li>
+</ul>
+
+<h2 id="faq">FAQ</h2>
+<dl>
+  <dt><strong>Which license do I need?</strong></dt>
+  <dd>A Regular License covers running PharmaFlow for your own pharmacy business. Charging other pharmacies for subscriptions (running it as a SaaS) requires an Extended License.</dd>
+  <dt><strong>Does PharmaFlow take card payments from pharmacy customers?</strong></dt>
+  <dd>No. Counter and supplier payments are recorded only; the pharmacy collects the money itself with cash, its own card machine or its own wallet account. See <a href="#payment-methods">Payment methods</a>.</dd>
+  <dt><strong>How do pharmacies pay me for their plan?</strong></dt>
+  <dd>By card through your own Stripe account, by bank transfer that you approve, or by a payment you record yourself. See <a href="#billing-gateways">Subscription billing &amp; gateways</a>.</dd>
+  <dt><strong>Do I need Firebase?</strong></dt>
+  <dd>No. Without it the app shows alerts inside the app instead of push notifications. See <a href="#mobile-firebase">Optional Firebase</a>.</dd>
+  <dt><strong>Which languages and countries are included?</strong></dt>
+  <dd>English, Bengali, Hindi, Arabic (right-to-left), Spanish and French, with regional defaults for several countries. See <a href="#regional-defaults">Countries, currencies &amp; locales</a>.</dd>
+  <dt><strong>Can I run it on shared hosting?</strong></dt>
+  <dd>Yes, if the host offers PHP 8.3+ and cron jobs. See <a href="#shared-hosting">Shared hosting (cPanel)</a>.</dd>
+  <dt><strong>How do I try the API?</strong></dt>
+  <dd>Import the included Postman collection. See <a href="#api-reference">API Reference</a>.</dd>
+</dl>
+
+<h2 id="changelog">Changelog</h2>
+<h3 id="changelog-1-0-0">Version 1.0.0 — Initial release</h3>
+<ul>
+  <li>Multi-tenant pharmacy portal: counter POS with FEFO batches, inventory and transfers, prescriptions, purchasing, customers and dues, double-entry accounting and reports.</li>
+  <li>Super Admin control plane: pharmacies, regional plans, tax, the payment methods catalogue, subscription billing with Stripe and bank transfer, email and push settings.</li>
+  <li>Flutter app for Android and iOS on the same REST API, in six languages.</li>
 </ul>
 
 <h2 id="credits">Credits, AI Disclosure, Costs &amp; License</h2>
 <ul>
   <li><strong>Backend dependencies:</strong> Laravel Framework 13, Livewire 4, Laravel Sanctum 4, Barryvdh Laravel DOMPDF 3 (MIT), Tailwind CSS 4, Vite 8.</li>
-  <li><strong>Mobile dependencies:</strong> Flutter SDK, GetX, Dio, Equatable, Flutter Secure Storage, Intl, Firebase Core &amp; Messaging, Flutter Local Notifications, PDF &amp; Printing, Mobile Scanner, Timezone.</li>
-  <li><strong>Fonts &amp; icons:</strong> Google Fonts <em>Inter</em> and <em>Noto Sans Bengali</em> (SIL Open Font License 1.1, bundled in <code>assets/fonts/</code>); Material Icons &amp; Symbols (Apache 2.0).</li>
-  <li><strong>Outbound services &amp; Third-Party Costs:</strong> Hosting, domain/SSL, SMTP delivery, optional Firebase beyond free tiers, and Google Play / Apple Developer store accounts are procured and paid separately by the buyer.</li>
+  <li><strong>Mobile dependencies:</strong> Flutter SDK, GetX, Dio, Equatable, Flutter Secure Storage, Intl, Firebase Core &amp; Messaging, Flutter Local Notifications, PDF &amp; Printing, Mobile Scanner, Image Picker, Timezone.</li>
+  <li><strong>Fonts &amp; icons:</strong> Google Fonts <em>Inter</em>, <em>Noto Sans Bengali</em> and <em>Noto Naskh Arabic</em> (SIL Open Font License 1.1, bundled in <code>assets/fonts/</code>); Material Icons &amp; Symbols (Apache 2.0).</li>
+  <li><strong>Outbound services &amp; Third-Party Costs:</strong> Hosting, domain/SSL, SMTP delivery, optional Firebase beyond free tiers, <a href="https://stripe.com/pricing" target="_blank" rel="noopener noreferrer">Stripe</a> processing fees (only if you enable it; the backend then calls <code>api.stripe.com</code>), and Google Play / Apple Developer store accounts are procured and paid separately by the buyer.</li>
   <li><strong>AI Disclosure:</strong> AI coding tools assisted in writing, refactoring, documenting, and generating preview graphics. All code, automated tests, and screens were reviewed and tested by the author.</li>
   <li><strong>License &amp; Support:</strong> Regular License covers single pharmacy operation; commercial SaaS multi-tenant monetization requires an Envato <strong>Extended License</strong>. Technical support is handled exclusively through the CodeCanyon Comments and Support tab.</li>
 </ul>
