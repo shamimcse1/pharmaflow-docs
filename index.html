@@ -370,7 +370,7 @@ php artisan up</code></pre></li>
 </figure>
 
 <h3 id="control-plane">Super Admin Control Plane</h3>
-<p>Platform operators manage pharmacy tenants, multi-country subscription plans, tax templates, the payment methods catalogue, subscription billing and payment gateways, Email OTP SMTP, and mobile push configuration at <code>/admin</code>.</p>
+<p>Platform operators manage pharmacy tenants, multi-country subscription plans, tax templates, the payment methods catalog, subscription billing and payment gateways, Email OTP SMTP, and mobile push configuration at <code>/admin</code>.</p>
 <figure>
   <img src="assets/screenshots/07_admin_overview.png" alt="PharmaFlow Super Admin Control Plane Overview">
   <figcaption>Control Plane Overview displaying active tenants, MRR, and multi-currency reporting.</figcaption>
@@ -381,7 +381,7 @@ php artisan up</code></pre></li>
 </figure>
 
 <h3 id="payment-methods">Payment methods</h3>
-<p>The ways a pharmacy can record how it was paid at the counter and how it paid a supplier come from one catalogue at <strong>Super Admin → Payment Methods</strong>. The install ships with Cash, Card, Bank, bKash and Nagad (Bangladesh), UPI (India) and Check (United States and Canada).</p>
+<p>The ways a pharmacy can record how it was paid at the counter and how it paid a supplier come from one catalog at <strong>Super Admin → Payment Methods</strong>. The install ships with Cash, Card, Bank, bKash and Nagad (Bangladesh), UPI (India) and Check (United States and Canada).</p>
 <ul>
   <li><strong>Add or edit a method:</strong> give it a name, a type (cash, card, wallet, bank, check or other), the countries it is offered in (leave empty for every country) and where it is used (counter sales, supplier payments or both). The key cannot change after it is created.</li>
   <li><strong>Turn a method off for everyone</strong> by setting it to Inactive, or <strong>block it for one pharmacy</strong> in the <strong>Per pharmacy</strong> list. Cash is a system method and is always available.</li>
@@ -601,7 +601,7 @@ flutter test</code></pre>
 <h3 id="changelog-1-0-0">Version 1.0.0 — Initial release</h3>
 <ul>
   <li>Multi-tenant pharmacy portal: counter POS with FEFO batches, inventory and transfers, prescriptions, purchasing, customers and dues, double-entry accounting and reports.</li>
-  <li>Super Admin control plane: pharmacies, regional plans, tax, the payment methods catalogue, subscription billing with Stripe and bank transfer, email and push settings.</li>
+  <li>Super Admin control plane: pharmacies, regional plans, tax, the payment methods catalog, subscription billing with Stripe and bank transfer, email and push settings.</li>
   <li>Flutter app for Android and iOS on the same REST API, in six languages.</li>
 </ul>
 
