@@ -424,7 +424,12 @@ php artisan up</code></pre></li>
   <li><strong>iOS (macOS only):</strong> install Xcode 16 or newer from the App Store and CocoaPods (<code>sudo gem install cocoapods</code>), then open Xcode once to finish installing its components. The app runs on iOS 15.0 and newer.</li>
   <li><strong>Check:</strong> run <code>flutter doctor</code> and fix anything it reports before building.</li>
   <li><strong>Open the project:</strong> open <code>main/mobile</code> in Android Studio or VS Code, run <code>flutter pub get</code>, start an emulator or connect a device, and continue below.</li>
+  <li><strong>iOS project:</strong> run <code>pod install</code> in <code>main/mobile/ios</code>, then open <code>ios/Runner.xcworkspace</code> (not <code>Runner.xcodeproj</code>) in Xcode. If CocoaPods stops with <code>Unicode Normalization not appropriate for ASCII-8BIT</code>, set a UTF-8 locale first: <code>export LANG=en_US.UTF-8</code>.</li>
 </ol>
+<figure>
+  <img src="assets/setup/01_android_studio_project.png" alt="The PharmaFlow app opened in Android Studio" loading="lazy">
+  <figcaption><code>main/mobile</code> opened in Android Studio: <code>lib/</code> holds the app, <code>android/</code> and <code>ios/</code> the platform projects.</figcaption>
+</figure>
 
 <h3 id="mobile-run">Quick start &amp; API URL</h3>
 <p>The Flutter client builds cleanly out of the box and targets emulator/simulator loopback hosts in local debug builds. For physical devices or production builds, pass your HTTPS API endpoint via <code>--dart-define</code>:</p>
@@ -451,6 +456,14 @@ flutter run --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code>
   <li><strong>iOS Bundle Identifier &amp; Team:</strong> Open <code>ios/Runner.xcworkspace</code> in Xcode, select the <em>Runner</em> target → <em>Signing &amp; Capabilities</em>, set your unique Bundle Identifier and Apple Development Team (<code>PrivacyInfo.xcprivacy</code> is pre-registered in Runner resources).</li>
   <li><strong>Icons &amp; Splash:</strong> Replace masters in <code>assets/branding/</code> and regenerate using <code>dart run flutter_launcher_icons</code> and <code>dart run flutter_native_splash:create</code>.</li>
 </ul>
+<figure>
+  <img src="assets/setup/02_android_studio_gradle.png" alt="android/app/build.gradle.kts open in Android Studio" loading="lazy">
+  <figcaption><code>android/app/build.gradle.kts</code>: change <code>namespace</code> here and <code>applicationId</code> a few lines below it.</figcaption>
+</figure>
+<figure>
+  <img src="assets/setup/03_xcode_general.png" alt="Runner target General tab in Xcode" loading="lazy">
+  <figcaption>Xcode → <em>Runner</em> target → <em>General</em>: the Bundle Identifier and the minimum iOS version (15.0).</figcaption>
+</figure>
 
 <h3 id="mobile-signing">Android &amp; iOS release signing</h3>
 <p>An Android release build fails unless <code>android/key.properties</code> exists. Generate your upload keystore, copy <code>android/key.properties.example</code> to <code>android/key.properties</code>, fill it in (<code>storeFile</code> is resolved from <code>android/app/</code>), and run a signed release build. Never commit the keystore or <code>key.properties</code>.</p>
@@ -465,9 +478,58 @@ storeFile=../app/upload-keystore.jks
 flutter build appbundle --release --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code></pre>
 <p>For iOS App Store distribution on macOS:</p>
 <pre><code>flutter build ipa --release --dart-define=API_BASE_URL=https://api.your-domain.com/api/v1</code></pre>
+<figure>
+  <img src="assets/setup/04_xcode_signing.png" alt="Runner target Signing and Capabilities tab in Xcode" loading="lazy">
+  <figcaption><em>Signing &amp; Capabilities</em>: choose your Team (or <em>Add Account…</em> to sign in with your Apple ID). Xcode then creates the signing certificate and profile.</figcaption>
+</figure>
 
 <h3 id="mobile-firebase">Optional Firebase Push &amp; Email OTP</h3>
-<p><code>lib/firebase_options.dart</code> ships with template placeholders so the mobile app builds immediately without Firebase and delivers in-app alerts cleanly. To enable Firebase push notifications, run <code>flutterfire configure</code> in <code>main/mobile</code> and upload your Firebase Admin service-account JSON in <code>/admin/push</code>. Configure SMTP and optional OTP login policies in <code>/admin/email</code>.</p>
+<p>Firebase is optional. Without it the app builds and runs as shipped and shows alerts inside the app. With it, the server also sends push notifications to pharmacists' phones. One Firebase project serves every pharmacy on your platform.</p>
+<ol>
+  <li><strong>Create the project:</strong> in the <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">Firebase console</a>, choose <strong>Create a project</strong>, enter your product name and continue. Google Analytics is not needed.</li>
+</ol>
+<figure>
+  <img src="assets/firebase/01_create_project.png" alt="Creating a Firebase project named PharmaFlow" loading="lazy">
+  <figcaption>Name the project after your product. Firebase adds a short suffix to the project ID.</figcaption>
+</figure>
+<ol start="2">
+  <li><strong>Register the Android app:</strong> add an Android app with your package name (<code>com.pharmaflow.mobile</code>, or your own after <a href="#mobile-rebrand">rebranding</a>) and choose <strong>Register app</strong>.</li>
+</ol>
+<figure>
+  <img src="assets/firebase/02_register_android.png" alt="Registering the Android app in Firebase" loading="lazy">
+  <figcaption>The Android package name must match <code>applicationId</code> in <code>android/app/build.gradle.kts</code>.</figcaption>
+</figure>
+<ol start="3">
+  <li><strong>Register the Apple app:</strong> add an Apple app with the same bundle ID as in Xcode. The App Store ID can stay empty.</li>
+</ol>
+<figure>
+  <img src="assets/firebase/03_register_apple.png" alt="Registering the Apple app in Firebase" loading="lazy">
+  <figcaption>The Apple bundle ID must match <code>PRODUCT_BUNDLE_IDENTIFIER</code> in Xcode.</figcaption>
+</figure>
+<ol start="4">
+  <li><strong>Connect the app:</strong> install the <a href="https://firebase.google.com/docs/flutter/setup" target="_blank" rel="noopener noreferrer">FlutterFire CLI</a> and run it in <code>main/mobile</code>. It writes <code>lib/firebase_options.dart</code>, <code>android/app/google-services.json</code> and <code>ios/Runner/GoogleService-Info.plist</code>; the Android build turns Firebase on automatically when <code>google-services.json</code> exists.
+<pre><code>dart pub global activate flutterfire_cli
+cd main/mobile
+flutterfire configure --project=your-firebase-project-id</code></pre></li>
+  <li><strong>Server key:</strong> in <strong>Project settings → Service accounts</strong>, choose <strong>Generate new private key</strong> to download a JSON file. Keep it private: never commit it or put it in the app.</li>
+</ol>
+<figure>
+  <img src="assets/firebase/04_service_account_key.png" alt="Generating a Firebase Admin SDK private key" loading="lazy">
+  <figcaption>Project settings → Service accounts → Generate new private key.</figcaption>
+</figure>
+<ol start="6">
+  <li><strong>Upload it to PharmaFlow:</strong> sign in as Super Admin, open <strong>Push Notifications</strong> (<code>/admin/push</code>), upload the JSON file and turn on <strong>Enable push notifications</strong>. The key is stored encrypted. Use <strong>Send test</strong> with a device token to confirm delivery.</li>
+  <li><strong>iOS only:</strong> in <strong>Project settings → Cloud Messaging</strong>, select your Apple app and upload an APNs authentication key (a <code>.p8</code> file from <a href="https://developer.apple.com/account/resources/authkeys/list" target="_blank" rel="noopener noreferrer">Apple Developer → Keys</a>) for development and production. In Xcode, under <strong>Signing &amp; Capabilities</strong>, add <strong>Push Notifications</strong> and <strong>Background Modes → Remote notifications</strong>.</li>
+</ol>
+<figure>
+  <img src="assets/firebase/05_cloud_messaging_apple.png" alt="Firebase Cloud Messaging settings with the Apple app" loading="lazy">
+  <figcaption>Project settings → Cloud Messaging: the FCM v1 API is enabled by default; select the Apple app below it.</figcaption>
+</figure>
+<figure>
+  <img src="assets/firebase/06_apns_key_upload.png" alt="Uploading APNs authentication keys in Firebase" loading="lazy">
+  <figcaption>Upload the APNs authentication key for development and production. Certificates are not needed when you use a key.</figcaption>
+</figure>
+<p>Configure SMTP and the optional email OTP sign-in policy in <code>/admin/email</code>.</p>
 
 <h2 id="api-reference">API Reference</h2>
 <p>The mobile app and any client of your own use the REST API at <code>https://your-domain.com/api/v1</code>. A ready-to-use Postman collection is included: <a href="api/PharmaFlow.postman_collection.json"><code>documentation/api/PharmaFlow.postman_collection.json</code></a>. It holds every endpoint (137 requests in 16 folders), with the fields each one accepts.</p>
