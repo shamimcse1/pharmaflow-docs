@@ -390,7 +390,7 @@ php artisan up</code></pre></li>
 <div class="warn"><strong>Recorded only:</strong> these methods record how the customer or supplier was paid. PharmaFlow does not process these payments, and the money never passes through the platform: the pharmacy collects it directly (cash, its own card machine, its own wallet account).</div>
 
 <h3 id="billing-gateways">Subscription billing &amp; payment gateways</h3>
-<div class="warn"><strong>Set your prices first:</strong> the United States plans (the default country) ship without a price, and a plan at $0 cannot be bought. Open <strong>Super Admin → Plans</strong>, choose each country tab and set a monthly price on every paid plan. Plans still missing one are marked <em>Set a price before pharmacies subscribe</em>.</div>
+<div class="warn"><strong>Set your prices first:</strong> the United States plans (the default country) ship without a price, and a plan at $0 cannot be bought. Open <strong>Super Admin → Plans</strong>, choose each country tab and set a monthly price on every paid plan. Plans still missing one are marked <em>Set a price before pharmacies subscribe</em>. Installing with <code>SEED_DEMO_DATA=true</code> fills in sample prices (Starter $19, Business $39) that you can change.</div>
 <p>How a pharmacy's plan works:</p>
 <ul>
   <li><strong>Free plan:</strong> the first unpriced plan in a country (Free, out of the box) never expires.</li>
